@@ -15,6 +15,10 @@ const DIRECTIONS = [[-1, 0], [0, 1], [1, 0], [0, -1]];
 const routeCells = new Map();
 let moves = 0;
 let currentLevel = "easy";
+let timerStartedAt = 0;
+let elapsedSeconds = 0;
+let timerRunning = false;
+let circuitComplete = false;
 
 function levelRoute() {
   return LEVELS[currentLevel].route;
@@ -58,6 +62,7 @@ function renderBoard() {
   const board = document.querySelector("#board");
   board.replaceChildren();
   const route = levelRoute();
+  resetTimer();
 
   for (let row = 0; row < SIZE; row += 1) {
     for (let column = 0; column < SIZE; column += 1) {
@@ -94,6 +99,11 @@ function renderBoard() {
 }
 
 function rotate(cell) {
+  if (circuitComplete) return;
+  if (moves === 0) {
+    timerStartedAt = Date.now();
+    timerRunning = true;
+  }
   cell.rotation = (cell.rotation + 1) % 4;
   moves += 1;
   const button = document.querySelector(`[data-cell="${key(cell.row, cell.column)}"]`);
@@ -129,12 +139,20 @@ function updateSignal() {
   }
 
   for (const [cellKey] of routeCells) {
-    document.querySelector(`[data-cell="${cellKey}"]`)?.classList.toggle("powered", powered.has(cellKey));
+    const button = document.querySelector(`[data-cell="${cellKey}"]`);
+    button?.classList.toggle("powered", powered.has(cellKey));
   }
 
   const finishPoint = route[route.length - 1];
   const finish = routeCells.get(key(finishPoint[0], finishPoint[1]));
   const complete = powered.has(key(finish.row, finish.column)) && currentPorts(finish).includes(1);
+  if (complete && timerRunning) {
+    elapsedSeconds = Math.floor((Date.now() - timerStartedAt) / 1000);
+    timerRunning = false;
+    updateTimer();
+  }
+  circuitComplete = complete;
+  for (const button of document.querySelectorAll(".tile")) button.disabled = complete;
   document.querySelector("#route-count").textContent = `${String(powered.size).padStart(2, "0")} / ${String(route.length).padStart(2, "0")}`;
   document.querySelector("#status-label").textContent = complete ? "CIRCUIT CLOSED" : "SIGNAL LOST";
   document.querySelector("#status-light").classList.toggle("is-powered", complete);
@@ -158,14 +176,29 @@ function selectLevel(level) {
 
 function restartCircuit() {
   moves = 0;
+  circuitComplete = false;
   createRouteCells();
   renderBoard();
+}
+
+function resetTimer() {
+  timerStartedAt = 0;
+  elapsedSeconds = 0;
+  timerRunning = false;
+  updateTimer();
+}
+
+function updateTimer() {
+  const seconds = timerRunning ? Math.floor((Date.now() - timerStartedAt) / 1000) : elapsedSeconds;
+  const minutes = Math.floor(seconds / 60);
+  document.querySelector("#timer").textContent = `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
 document.querySelectorAll(".difficulty-option").forEach((button) => {
   button.addEventListener("click", () => selectLevel(button.dataset.level));
 });
 document.querySelector("#restart").addEventListener("click", restartCircuit);
+window.setInterval(updateTimer, 1000);
 
 createRouteCells();
 renderBoard();
