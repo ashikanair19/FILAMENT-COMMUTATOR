@@ -30,6 +30,10 @@ const bestTimes = {
   easy: Number(localStorage.getItem("filament.best.easy")) || 0,
   hard: Number(localStorage.getItem("filament.best.hard")) || 0
 };
+const bestMoves = {
+  easy: Number(localStorage.getItem("filament.moves.easy")) || 0,
+  hard: Number(localStorage.getItem("filament.moves.hard")) || 0
+};
 
 function levelRoute() {
   return LEVELS[currentLevel].route;
@@ -194,6 +198,7 @@ function updateSignal() {
   }
   if (complete && !circuitComplete) {
     recordBestTime();
+    recordBestMoves();
     playTone(740, 0.2);
   }
   circuitComplete = complete;
@@ -221,6 +226,7 @@ function selectLevel(level) {
   moves = 0;
   updateLevelControls();
   renderBestTime();
+  renderBestMoves();
   createRouteCells();
   renderBoard();
 }
@@ -351,9 +357,22 @@ function recordBestTime() {
   }
 }
 
+function recordBestMoves() {
+  if (bestMoves[currentLevel] === 0 || moves < bestMoves[currentLevel]) {
+    bestMoves[currentLevel] = moves;
+    localStorage.setItem(`filament.moves.${currentLevel}`, String(moves));
+    renderBestMoves();
+  }
+}
+
 function renderBestTime() {
   const best = bestTimes[currentLevel];
   document.querySelector("#best-time").textContent = best ? formatDuration(best) : "--:--";
+}
+
+function renderBestMoves() {
+  const best = bestMoves[currentLevel];
+  document.querySelector("#best-moves").textContent = best ? String(best).padStart(2, "0") : "--";
 }
 
 document.querySelectorAll(".difficulty-option").forEach((button) => {
@@ -380,3 +399,4 @@ createRouteCells();
 renderBoard();
 updateLevelControls();
 renderBestTime();
+renderBestMoves();
