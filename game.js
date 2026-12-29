@@ -64,6 +64,29 @@ function currentPorts(cell) {
   return cell.ports.map((port) => (port + cell.rotation) % 4);
 }
 
+function moveTileFocus(event, cell) {
+  const offsets = { ArrowUp: [-1, 0], ArrowRight: [0, 1], ArrowDown: [1, 0], ArrowLeft: [0, -1] };
+  const offset = offsets[event.key];
+  if (!offset) return;
+
+  const candidates = [...document.querySelectorAll(".tile:not(:disabled)")].map((button) => {
+    const [row, column] = button.dataset.cell.split(",").map(Number);
+    return { button, row, column };
+  }).filter((candidate) => {
+    const distance = (candidate.row - cell.row) * offset[0] + (candidate.column - cell.column) * offset[1];
+    return distance > 0 && (offset[0] === 0 ? candidate.row === cell.row : candidate.column === cell.column);
+  }).sort((first, second) => {
+    const firstDistance = (first.row - cell.row) * offset[0] + (first.column - cell.column) * offset[1];
+    const secondDistance = (second.row - cell.row) * offset[0] + (second.column - cell.column) * offset[1];
+    return firstDistance - secondDistance;
+  });
+
+  if (candidates.length > 0) {
+    event.preventDefault();
+    candidates[0].button.focus();
+  }
+}
+
 function renderBoard() {
   const board = document.querySelector("#board");
   board.replaceChildren();
@@ -94,6 +117,7 @@ function renderBoard() {
         button.innerHTML = '<span class="rotor"><i class="arm"></i><i class="core"></i></span>';
         button.querySelector(".rotor").style.transform = `rotate(${cell.rotation * 90}deg)`;
         button.addEventListener("click", () => rotate(cell));
+        button.addEventListener("keydown", (event) => moveTileFocus(event, cell));
         wrapper.append(button);
       }
 
