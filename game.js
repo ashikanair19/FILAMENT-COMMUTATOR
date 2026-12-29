@@ -198,6 +198,10 @@ function updateSignal() {
   document.querySelector("#hint").disabled = complete;
   document.querySelector("#undo").disabled = history.length === 0 || complete;
   document.querySelector("#route-count").textContent = `${String(powered.size).padStart(2, "0")} / ${String(route.length).padStart(2, "0")}`;
+  const progress = document.querySelector("#route-progress");
+  progress.setAttribute("aria-valuemax", String(route.length));
+  progress.setAttribute("aria-valuenow", String(powered.size));
+  progress.firstElementChild.style.width = `${(powered.size / route.length) * 100}%`;
   document.querySelector("#status-label").textContent = complete ? "CIRCUIT CLOSED" : "SIGNAL LOST";
   document.querySelector("#status-light").classList.toggle("is-powered", complete);
   document.querySelector("#win-banner").hidden = !complete;
