@@ -185,7 +185,10 @@ function updateSignal() {
 
   for (const [cellKey] of routeCells) {
     const button = document.querySelector(`[data-cell="${cellKey}"]`);
-    button?.classList.toggle("powered", powered.has(cellKey));
+    const cell = routeCells.get(cellKey);
+    const isPowered = powered.has(cellKey);
+    button?.classList.toggle("powered", isPowered);
+    button?.setAttribute("aria-label", `Commutator, row ${cell.row + 1}, column ${cell.column + 1}. ${isPowered ? "Signal connected" : "Signal disconnected"}. Rotate clockwise.`);
   }
 
   const finishPoint = route[route.length - 1];
