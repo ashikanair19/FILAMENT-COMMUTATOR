@@ -378,6 +378,15 @@ function renderBestMoves() {
   document.querySelector("#best-moves").textContent = best ? String(best).padStart(2, "0") : "--";
 }
 
+function handleGameShortcut(event) {
+  if (event.altKey || event.ctrlKey || event.metaKey || helpDialog.open) return;
+  const actions = { h: showHint, p: togglePause, r: restartCircuit };
+  const action = actions[event.key.toLowerCase()];
+  if (!action) return;
+  event.preventDefault();
+  action();
+}
+
 document.querySelectorAll(".difficulty-option").forEach((button) => {
   button.addEventListener("click", () => selectLevel(button.dataset.level));
 });
@@ -385,6 +394,7 @@ document.querySelector("#restart").addEventListener("click", restartCircuit);
 document.querySelector("#undo").addEventListener("click", undoLastMove);
 document.querySelector("#hint").addEventListener("click", showHint);
 document.querySelector("#pause-toggle").addEventListener("click", togglePause);
+document.addEventListener("keydown", handleGameShortcut);
 const helpDialog = document.querySelector("#help-dialog");
 document.querySelector("#help-button").addEventListener("click", () => helpDialog.showModal());
 document.querySelector("#help-close").addEventListener("click", () => helpDialog.close());
