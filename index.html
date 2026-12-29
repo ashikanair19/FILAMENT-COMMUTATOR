@@ -40,6 +40,10 @@
           <div class="terminal source" aria-hidden="true"><span>IN</span><i></i></div>
           <div class="board" id="board" role="group" aria-label="Circuit puzzle"></div>
           <div class="terminal receiver" aria-hidden="true"><i></i><span>OUT</span></div>
+          <div class="pause-overlay" id="pause-overlay" hidden>
+            <strong>CIRCUIT PAUSED</strong>
+            <span>Resume when you are ready.</span>
+          </div>
         </div>
         <div class="route-progress-wrap">
           <span>POWERED LINE</span>
@@ -60,6 +64,7 @@
           <p class="hint">CLICK A COMMUTATOR TO ROTATE <span aria-hidden="true">↻</span></p>
           <button class="action-button" id="hint" type="button">GET HINT</button>
           <button class="action-button" id="sound-toggle" type="button" aria-pressed="false">SOUND OFF</button>
+          <button class="action-button" id="pause-toggle" type="button" aria-pressed="false">PAUSE</button>
           <button class="action-button" id="undo" type="button" disabled>UNDO MOVE</button>
           <button class="action-button" id="restart" type="button">RESTART CIRCUIT</button>
         </div>

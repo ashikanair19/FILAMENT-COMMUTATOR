@@ -19,6 +19,9 @@ let currentLevel = localStorage.getItem("filament.level") === "hard" ? "hard" : 
 let timerStartedAt = 0;
 let elapsedSeconds = 0;
 let timerRunning = false;
+let timerWasRunning = false;
+let pauseStartedAt = 0;
+let isPaused = false;
 let circuitComplete = false;
 let hintedCell = null;
 let soundEnabled = localStorage.getItem("filament.sound") === "true";
@@ -194,9 +197,9 @@ function updateSignal() {
     playTone(740, 0.2);
   }
   circuitComplete = complete;
-  for (const button of document.querySelectorAll(".tile")) button.disabled = complete;
-  document.querySelector("#hint").disabled = complete;
-  document.querySelector("#undo").disabled = history.length === 0 || complete;
+  for (const button of document.querySelectorAll(".tile")) button.disabled = complete || isPaused;
+  document.querySelector("#hint").disabled = complete || isPaused;
+  document.querySelector("#undo").disabled = history.length === 0 || complete || isPaused;
   document.querySelector("#route-count").textContent = `${String(powered.size).padStart(2, "0")} / ${String(route.length).padStart(2, "0")}`;
   const progress = document.querySelector("#route-progress");
   progress.setAttribute("aria-valuemax", String(route.length));
@@ -205,6 +208,7 @@ function updateSignal() {
   document.querySelector("#status-label").textContent = complete ? "CIRCUIT CLOSED" : "SIGNAL LOST";
   document.querySelector("#status-light").classList.toggle("is-powered", complete);
   document.querySelector("#win-banner").hidden = !complete;
+  updatePauseUi();
   for (const [cellKey] of routeCells) {
     document.querySelector(`[data-cell="${cellKey}"]`)?.classList.toggle("hinted", cellKey === hintedCell);
   }
@@ -294,7 +298,39 @@ function resetTimer() {
   timerStartedAt = 0;
   elapsedSeconds = 0;
   timerRunning = false;
+  timerWasRunning = false;
+  pauseStartedAt = 0;
+  isPaused = false;
   updateTimer();
+  updatePauseUi();
+}
+
+function togglePause() {
+  if (circuitComplete) return;
+  if (isPaused) {
+    if (timerWasRunning) {
+      timerStartedAt += Date.now() - pauseStartedAt;
+      timerRunning = true;
+    }
+    isPaused = false;
+    timerWasRunning = false;
+  } else {
+    pauseStartedAt = Date.now();
+    timerWasRunning = timerRunning;
+    if (timerRunning) elapsedSeconds = Math.floor((pauseStartedAt - timerStartedAt) / 1000);
+    timerRunning = false;
+    isPaused = true;
+  }
+  updateTimer();
+  updateSignal();
+}
+
+function updatePauseUi() {
+  const button = document.querySelector("#pause-toggle");
+  button.textContent = isPaused ? "RESUME" : "PAUSE";
+  button.setAttribute("aria-pressed", String(isPaused));
+  button.disabled = circuitComplete;
+  document.querySelector("#pause-overlay").hidden = !isPaused;
 }
 
 function updateTimer() {
@@ -326,6 +362,7 @@ document.querySelectorAll(".difficulty-option").forEach((button) => {
 document.querySelector("#restart").addEventListener("click", restartCircuit);
 document.querySelector("#undo").addEventListener("click", undoLastMove);
 document.querySelector("#hint").addEventListener("click", showHint);
+document.querySelector("#pause-toggle").addEventListener("click", togglePause);
 const helpDialog = document.querySelector("#help-dialog");
 document.querySelector("#help-button").addEventListener("click", () => helpDialog.showModal());
 document.querySelector("#help-close").addEventListener("click", () => helpDialog.close());
