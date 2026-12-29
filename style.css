@@ -159,3 +159,15 @@ h1 { margin: 0; font-size: clamp(23px, 4vw, 32px); font-weight: 500; letter-spac
   .terminal i { width: 9px; }
   .footer { font-size: 8px; }
 }
+
+@media (max-width: 380px) {
+  :root { --tile-size: clamp(40px, calc((100vw - 104px) / 5), 48px); }
+  .game-shell { width: calc(100% - 16px); }
+  .wordmark-mark { width: 30px; height: 30px; }
+  .panel-heading { padding-inline: 14px; }
+  .board-frame { padding-inline: 20px; }
+  .board { gap: 3px; }
+  .instrument-row { gap: 10px 12px; padding-inline: 14px; }
+  .action-button { padding: 8px 9px; font-size: 8px; }
+  .hint-message { padding-inline: 14px; }
+}
