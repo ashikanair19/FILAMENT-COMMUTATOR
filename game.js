@@ -204,6 +204,10 @@ function updateSignal() {
     recordBestMoves();
     playTone(740, 0.2);
   }
+  if (complete) {
+    const stars = ratingFor(route.length, moves);
+    document.querySelector("#win-details").textContent = `${stars} OF 3 STARS · ${moves} MOVES`;
+  }
   circuitComplete = complete;
   for (const button of document.querySelectorAll(".tile")) button.disabled = complete || isPaused;
   document.querySelector("#hint").disabled = complete || isPaused;
@@ -350,6 +354,12 @@ function updateTimer() {
 function formatDuration(seconds) {
   const minutes = Math.floor(seconds / 60);
   return `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+function ratingFor(routeLength, moveCount) {
+  const par = routeLength * 2 + 1;
+  if (moveCount <= par) return 3;
+  return moveCount <= par + 8 ? 2 : 1;
 }
 
 function recordBestTime() {
