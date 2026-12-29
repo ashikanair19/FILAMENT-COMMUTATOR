@@ -19,6 +19,10 @@ let timerStartedAt = 0;
 let elapsedSeconds = 0;
 let timerRunning = false;
 let circuitComplete = false;
+const bestTimes = {
+  easy: Number(localStorage.getItem("filament.best.easy")) || 0,
+  hard: Number(localStorage.getItem("filament.best.hard")) || 0
+};
 
 function levelRoute() {
   return LEVELS[currentLevel].route;
@@ -151,6 +155,7 @@ function updateSignal() {
     timerRunning = false;
     updateTimer();
   }
+  if (complete && !circuitComplete) recordBestTime();
   circuitComplete = complete;
   for (const button of document.querySelectorAll(".tile")) button.disabled = complete;
   document.querySelector("#route-count").textContent = `${String(powered.size).padStart(2, "0")} / ${String(route.length).padStart(2, "0")}`;
@@ -165,6 +170,7 @@ function selectLevel(level) {
   moves = 0;
   document.querySelector("#level-label").textContent = `CIRCUIT ${level === "easy" ? "01" : "02"} / ${LEVELS[level].name}`;
   document.querySelector("#level-description").textContent = LEVELS[level].description;
+  renderBestTime();
   document.querySelectorAll(".difficulty-option").forEach((button) => {
     const selected = button.dataset.level === level;
     button.classList.toggle("is-selected", selected);
@@ -190,8 +196,25 @@ function resetTimer() {
 
 function updateTimer() {
   const seconds = timerRunning ? Math.floor((Date.now() - timerStartedAt) / 1000) : elapsedSeconds;
+  document.querySelector("#timer").textContent = formatDuration(seconds);
+}
+
+function formatDuration(seconds) {
   const minutes = Math.floor(seconds / 60);
-  document.querySelector("#timer").textContent = `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+function recordBestTime() {
+  if (bestTimes[currentLevel] === 0 || elapsedSeconds < bestTimes[currentLevel]) {
+    bestTimes[currentLevel] = elapsedSeconds;
+    localStorage.setItem(`filament.best.${currentLevel}`, String(elapsedSeconds));
+    renderBestTime();
+  }
+}
+
+function renderBestTime() {
+  const best = bestTimes[currentLevel];
+  document.querySelector("#best-time").textContent = best ? formatDuration(best) : "--:--";
 }
 
 document.querySelectorAll(".difficulty-option").forEach((button) => {
@@ -202,3 +225,4 @@ window.setInterval(updateTimer, 1000);
 
 createRouteCells();
 renderBoard();
+renderBestTime();
