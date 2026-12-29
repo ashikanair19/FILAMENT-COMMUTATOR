@@ -138,6 +138,7 @@ function updateSignal() {
   document.querySelector("#route-count").textContent = `${String(powered.size).padStart(2, "0")} / ${String(route.length).padStart(2, "0")}`;
   document.querySelector("#status-label").textContent = complete ? "CIRCUIT CLOSED" : "SIGNAL LOST";
   document.querySelector("#status-light").classList.toggle("is-powered", complete);
+  document.querySelector("#win-banner").hidden = !complete;
 }
 
 function selectLevel(level) {
