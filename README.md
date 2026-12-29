@@ -78,4 +78,4 @@ existing commit; do not create a replacement or duplicate commit.
 22. Added persistent high-contrast mode.
 23. Added a confirmed per-level record reset.
 24. Documented gameplay, testing, and the Git workflow.
-25. Add the browser-tab identity and perform final release checks.
+25. Added a browser-tab icon and completed release checks for both levels.

@@ -171,7 +171,7 @@ h1 { margin: 0; font-size: clamp(23px, 4vw, 32px); font-weight: 500; letter-spac
 }
 
 @media (max-width: 600px) {
-  :root { --tile-size: clamp(43px, calc((100vw - 112px) / 5), 66px); }
+  :root { --tile-size: clamp(43px, calc(20vw - 22.4px), 66px); }
   .game-shell { width: min(100% - 24px, 500px); padding-top: 14px; }
   .masthead { margin-bottom: 16px; }
   .wordmark { font-size: 9px; letter-spacing: .11em; }
@@ -194,7 +194,7 @@ h1 { margin: 0; font-size: clamp(23px, 4vw, 32px); font-weight: 500; letter-spac
 }
 
 @media (max-width: 380px) {
-  :root { --tile-size: clamp(40px, calc((100vw - 104px) / 5), 48px); }
+  :root { --tile-size: clamp(40px, calc(20vw - 20.8px), 48px); }
   .game-shell { width: calc(100% - 16px); }
   .wordmark-mark { width: 30px; height: 30px; }
   .panel-heading { padding-inline: 14px; }
