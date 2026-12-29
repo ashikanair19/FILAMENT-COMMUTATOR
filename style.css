@@ -57,6 +57,11 @@ button { font: inherit; }
 .eyebrow { margin: 0 0 10px; color: var(--teal); }
 h1 { margin: 0; font-size: clamp(23px, 4vw, 32px); font-weight: 500; letter-spacing: -.035em; }
 .intro { margin: 8px 0 0; color: #93a2a7; font-size: 13px; line-height: 1.5; }
+.difficulty-switch { display: inline-flex; gap: 3px; margin-top: 15px; padding: 3px; border: 1px solid #30434c; border-radius: 6px; background: #0e171e; }
+.difficulty-option { padding: 6px 13px; border: 0; border-radius: 4px; background: transparent; color: #84949a; cursor: pointer; font-size: 9px; letter-spacing: .14em; }
+.difficulty-option:hover { color: #e4e9e8; }
+.difficulty-option:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.difficulty-option.is-selected { background: #20343a; color: var(--teal); }
 .live-status { justify-content: flex-start; gap: 8px; flex: 0 0 auto; margin-top: 8px; color: var(--amber); font-size: 9px; letter-spacing: .13em; }
 .status-light { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 11px rgb(255 191 105 / 45%); }
 .status-light.is-powered { background: var(--teal); box-shadow: 0 0 11px rgb(96 226 193 / 60%); }

@@ -1,11 +1,24 @@
 const SIZE = 5;
-const ROUTE = [
-  [2, 0], [1, 0], [1, 1], [1, 2], [2, 2],
-  [2, 3], [3, 3], [3, 4], [2, 4]
-];
+const LEVELS = {
+  easy: {
+    name: "EASY",
+    description: "A short, gentle route. Rotate each commutator to carry the filament to its receiver.",
+    route: [[2, 0], [1, 0], [1, 1], [1, 2], [2, 2], [2, 3], [3, 3], [3, 4], [2, 4]]
+  },
+  hard: {
+    name: "HARD",
+    description: "A longer, winding route with more commutators to align. Plan each turn carefully.",
+    route: [[4, 0], [4, 1], [4, 2], [3, 2], [3, 1], [2, 1], [2, 2], [2, 3], [1, 3], [1, 2], [1, 1], [0, 1], [0, 2], [0, 3], [0, 4]]
+  }
+};
 const DIRECTIONS = [[-1, 0], [0, 1], [1, 0], [0, -1]];
 const routeCells = new Map();
 let moves = 0;
+let currentLevel = "easy";
+
+function levelRoute() {
+  return LEVELS[currentLevel].route;
+}
 
 function key(row, column) {
   return `${row},${column}`;
@@ -16,14 +29,16 @@ function directionBetween(from, to) {
 }
 
 function createRouteCells() {
-  ROUTE.forEach((point, index) => {
-    const previous = ROUTE[index - 1];
-    const next = ROUTE[index + 1];
+  routeCells.clear();
+  const route = levelRoute();
+  route.forEach((point, index) => {
+    const previous = route[index - 1];
+    const next = route[index + 1];
     const ports = [];
 
     if (index === 0) ports.push(3);
     else ports.push(directionBetween(point, previous));
-    if (index === ROUTE.length - 1) ports.push(1);
+    if (index === route.length - 1) ports.push(1);
     else ports.push(directionBetween(point, next));
 
     routeCells.set(key(point[0], point[1]), {
@@ -42,6 +57,7 @@ function currentPorts(cell) {
 function renderBoard() {
   const board = document.querySelector("#board");
   board.replaceChildren();
+  const route = levelRoute();
 
   for (let row = 0; row < SIZE; row += 1) {
     for (let column = 0; column < SIZE; column += 1) {
@@ -56,8 +72,8 @@ function renderBoard() {
         wrapper.append(empty);
       } else {
         const button = document.createElement("button");
-        const isStart = row === ROUTE[0][0] && column === ROUTE[0][1];
-        const isFinish = row === ROUTE[ROUTE.length - 1][0] && column === ROUTE[ROUTE.length - 1][1];
+        const isStart = row === route[0][0] && column === route[0][1];
+        const isFinish = row === route[route.length - 1][0] && column === route[route.length - 1][1];
         button.className = `tile${isStart ? " start" : ""}${isFinish ? " finish" : ""}`;
         button.type = "button";
         button.dataset.cell = key(row, column);
@@ -72,6 +88,8 @@ function renderBoard() {
     }
   }
 
+  document.querySelector("#moves").textContent = "00";
+  document.querySelector("#route-count").textContent = `00 / ${String(route.length).padStart(2, "0")}`;
   updateSignal();
 }
 
@@ -85,7 +103,8 @@ function rotate(cell) {
 }
 
 function updateSignal() {
-  const start = routeCells.get(key(ROUTE[0][0], ROUTE[0][1]));
+  const route = levelRoute();
+  const start = routeCells.get(key(route[0][0], route[0][1]));
   const powered = new Set();
   const queue = [];
 
@@ -113,12 +132,32 @@ function updateSignal() {
     document.querySelector(`[data-cell="${cellKey}"]`)?.classList.toggle("powered", powered.has(cellKey));
   }
 
-  const finish = routeCells.get(key(ROUTE[ROUTE.length - 1][0], ROUTE[ROUTE.length - 1][1]));
+  const finishPoint = route[route.length - 1];
+  const finish = routeCells.get(key(finishPoint[0], finishPoint[1]));
   const complete = powered.has(key(finish.row, finish.column)) && currentPorts(finish).includes(1);
-  document.querySelector("#route-count").textContent = `${String(powered.size).padStart(2, "0")} / ${String(ROUTE.length).padStart(2, "0")}`;
+  document.querySelector("#route-count").textContent = `${String(powered.size).padStart(2, "0")} / ${String(route.length).padStart(2, "0")}`;
   document.querySelector("#status-label").textContent = complete ? "CIRCUIT CLOSED" : "SIGNAL LOST";
   document.querySelector("#status-light").classList.toggle("is-powered", complete);
 }
+
+function selectLevel(level) {
+  if (!Object.hasOwn(LEVELS, level) || level === currentLevel) return;
+  currentLevel = level;
+  moves = 0;
+  document.querySelector("#level-label").textContent = `CIRCUIT ${level === "easy" ? "01" : "02"} / ${LEVELS[level].name}`;
+  document.querySelector("#level-description").textContent = LEVELS[level].description;
+  document.querySelectorAll(".difficulty-option").forEach((button) => {
+    const selected = button.dataset.level === level;
+    button.classList.toggle("is-selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+  createRouteCells();
+  renderBoard();
+}
+
+document.querySelectorAll(".difficulty-option").forEach((button) => {
+  button.addEventListener("click", () => selectLevel(button.dataset.level));
+});
 
 createRouteCells();
 renderBoard();
