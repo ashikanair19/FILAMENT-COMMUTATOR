@@ -15,13 +15,13 @@ const DIRECTIONS = [[-1, 0], [0, 1], [1, 0], [0, -1]];
 const routeCells = new Map();
 let history = [];
 let moves = 0;
-let currentLevel = "easy";
+let currentLevel = localStorage.getItem("filament.level") === "hard" ? "hard" : "easy";
 let timerStartedAt = 0;
 let elapsedSeconds = 0;
 let timerRunning = false;
 let circuitComplete = false;
 let hintedCell = null;
-let soundEnabled = false;
+let soundEnabled = localStorage.getItem("filament.sound") === "true";
 let audioContext = null;
 const bestTimes = {
   easy: Number(localStorage.getItem("filament.best.easy")) || 0,
@@ -134,6 +134,7 @@ function renderBoard() {
 
 function rotate(cell) {
   if (circuitComplete) return;
+  if (soundEnabled && !audioContext) audioContext = new AudioContext();
   clearHint();
   if (moves === 0) {
     timerStartedAt = Date.now();
@@ -208,17 +209,22 @@ function updateSignal() {
 function selectLevel(level) {
   if (!Object.hasOwn(LEVELS, level) || level === currentLevel) return;
   currentLevel = level;
+  localStorage.setItem("filament.level", level);
   moves = 0;
-  document.querySelector("#level-label").textContent = `CIRCUIT ${level === "easy" ? "01" : "02"} / ${LEVELS[level].name}`;
-  document.querySelector("#level-description").textContent = LEVELS[level].description;
+  updateLevelControls();
   renderBestTime();
+  createRouteCells();
+  renderBoard();
+}
+
+function updateLevelControls() {
+  document.querySelector("#level-label").textContent = `CIRCUIT ${currentLevel === "easy" ? "01" : "02"} / ${LEVELS[currentLevel].name}`;
+  document.querySelector("#level-description").textContent = LEVELS[currentLevel].description;
   document.querySelectorAll(".difficulty-option").forEach((button) => {
-    const selected = button.dataset.level === level;
+    const selected = button.dataset.level === currentLevel;
     button.classList.toggle("is-selected", selected);
     button.setAttribute("aria-pressed", String(selected));
   });
-  createRouteCells();
-  renderBoard();
 }
 
 function restartCircuit() {
@@ -263,6 +269,7 @@ function toggleSound() {
   const button = document.querySelector("#sound-toggle");
   button.setAttribute("aria-pressed", String(soundEnabled));
   button.textContent = soundEnabled ? "SOUND ON" : "SOUND OFF";
+  localStorage.setItem("filament.sound", String(soundEnabled));
 }
 
 function playTone(frequency, duration) {
@@ -315,10 +322,14 @@ document.querySelectorAll(".difficulty-option").forEach((button) => {
 document.querySelector("#restart").addEventListener("click", restartCircuit);
 document.querySelector("#undo").addEventListener("click", undoLastMove);
 document.querySelector("#hint").addEventListener("click", showHint);
-document.querySelector("#sound-toggle").disabled = !window.AudioContext;
-document.querySelector("#sound-toggle").addEventListener("click", toggleSound);
+const soundToggle = document.querySelector("#sound-toggle");
+soundToggle.disabled = !window.AudioContext;
+soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+soundToggle.textContent = soundEnabled ? "SOUND ON" : "SOUND OFF";
+soundToggle.addEventListener("click", toggleSound);
 window.setInterval(updateTimer, 1000);
 
 createRouteCells();
 renderBoard();
+updateLevelControls();
 renderBestTime();
