@@ -21,6 +21,8 @@ let elapsedSeconds = 0;
 let timerRunning = false;
 let circuitComplete = false;
 let hintedCell = null;
+let soundEnabled = false;
+let audioContext = null;
 const bestTimes = {
   easy: Number(localStorage.getItem("filament.best.easy")) || 0,
   hard: Number(localStorage.getItem("filament.best.hard")) || 0
@@ -143,6 +145,7 @@ function rotate(cell) {
   const button = document.querySelector(`[data-cell="${key(cell.row, cell.column)}"]`);
   button.querySelector(".rotor").style.transform = `rotate(${cell.rotation * 90}deg)`;
   document.querySelector("#moves").textContent = String(moves).padStart(2, "0");
+  playTone(420, 0.07);
   updateSignal();
 }
 
@@ -185,7 +188,10 @@ function updateSignal() {
     timerRunning = false;
     updateTimer();
   }
-  if (complete && !circuitComplete) recordBestTime();
+  if (complete && !circuitComplete) {
+    recordBestTime();
+    playTone(740, 0.2);
+  }
   circuitComplete = complete;
   for (const button of document.querySelectorAll(".tile")) button.disabled = complete;
   document.querySelector("#hint").disabled = complete;
@@ -250,6 +256,29 @@ function clearHint() {
   document.querySelector("#hint-message").textContent = "Need a nudge? A hint highlights one commutator to align.";
 }
 
+function toggleSound() {
+  if (!window.AudioContext) return;
+  if (!audioContext) audioContext = new AudioContext();
+  soundEnabled = !soundEnabled;
+  const button = document.querySelector("#sound-toggle");
+  button.setAttribute("aria-pressed", String(soundEnabled));
+  button.textContent = soundEnabled ? "SOUND ON" : "SOUND OFF";
+}
+
+function playTone(frequency, duration) {
+  if (!soundEnabled || !audioContext) return;
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  const now = audioContext.currentTime;
+  oscillator.frequency.setValueAtTime(frequency, now);
+  gain.gain.setValueAtTime(0.035, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+  oscillator.start(now);
+  oscillator.stop(now + duration);
+}
+
 function resetTimer() {
   timerStartedAt = 0;
   elapsedSeconds = 0;
@@ -286,6 +315,8 @@ document.querySelectorAll(".difficulty-option").forEach((button) => {
 document.querySelector("#restart").addEventListener("click", restartCircuit);
 document.querySelector("#undo").addEventListener("click", undoLastMove);
 document.querySelector("#hint").addEventListener("click", showHint);
+document.querySelector("#sound-toggle").disabled = !window.AudioContext;
+document.querySelector("#sound-toggle").addEventListener("click", toggleSound);
 window.setInterval(updateTimer, 1000);
 
 createRouteCells();
