@@ -15,7 +15,9 @@ const DIRECTIONS = [[-1, 0], [0, 1], [1, 0], [0, -1]];
 const routeCells = new Map();
 let history = [];
 let moves = 0;
-let currentLevel = localStorage.getItem("filament.level") === "hard" ? "hard" : "easy";
+let level2Unlocked = localStorage.getItem("filament.level2-unlocked") === "true";
+let currentLevel = level2Unlocked && localStorage.getItem("filament.level") === "hard" ? "hard" : "easy";
+let levelAdvanceTimeout = 0;
 let timerStartedAt = 0;
 let elapsedSeconds = 0;
 let timerRunning = false;
@@ -201,13 +203,7 @@ function updateSignal() {
     updateTimer();
   }
   if (complete && !circuitComplete) {
-    recordBestTime();
-    recordBestMoves();
-    playTone(740, 0.2);
-  }
-  if (complete) {
-    const stars = ratingFor(route.length, moves);
-    document.querySelector("#win-details").textContent = `${stars} OF 3 STARS · ${moves} MOVES`;
+    completeCurrentLevel(route.length);
   }
   circuitComplete = complete;
   for (const button of document.querySelectorAll(".tile")) button.disabled = complete || isPaused;
@@ -228,7 +224,10 @@ function updateSignal() {
 }
 
 function selectLevel(level) {
-  if (!Object.hasOwn(LEVELS, level) || level === currentLevel) return;
+  if (!Object.hasOwn(LEVELS, level) || level === currentLevel || (level === "hard" && !level2Unlocked)) return;
+  window.clearTimeout(levelAdvanceTimeout);
+  levelAdvanceTimeout = 0;
+  document.querySelector("#advance-level").hidden = true;
   currentLevel = level;
   localStorage.setItem("filament.level", level);
   moves = 0;
@@ -240,20 +239,56 @@ function selectLevel(level) {
 }
 
 function updateLevelControls() {
-  document.querySelector("#level-label").textContent = `CIRCUIT ${currentLevel === "easy" ? "01" : "02"} / ${LEVELS[currentLevel].name}`;
+  document.querySelector("#level-label").textContent = `${currentLevel === "easy" ? "LEVEL 1" : "LEVEL 2"} / ${LEVELS[currentLevel].name}`;
   document.querySelector("#level-description").textContent = LEVELS[currentLevel].description;
   document.querySelectorAll(".difficulty-option").forEach((button) => {
     const selected = button.dataset.level === currentLevel;
+    const locked = button.dataset.level === "hard" && !level2Unlocked;
     button.classList.toggle("is-selected", selected);
     button.setAttribute("aria-pressed", String(selected));
+    button.disabled = locked;
+    button.title = locked ? "Complete Level 1 to unlock Level 2." : "";
   });
 }
 
 function restartCircuit() {
+  window.clearTimeout(levelAdvanceTimeout);
+  levelAdvanceTimeout = 0;
+  document.querySelector("#advance-level").hidden = true;
+  localStorage.setItem("filament.level", currentLevel);
   moves = 0;
   circuitComplete = false;
   createRouteCells();
   renderBoard();
+}
+
+function completeCurrentLevel(routeLength) {
+  recordBestTime();
+  recordBestMoves();
+  playTone(740, 0.2);
+  const stars = ratingFor(routeLength, moves);
+  const nextLevel = document.querySelector("#advance-level");
+
+  if (currentLevel === "easy") {
+    level2Unlocked = true;
+    localStorage.setItem("filament.level2-unlocked", "true");
+    localStorage.setItem("filament.level", "hard");
+    document.querySelector("#win-title").textContent = "LEVEL 1 COMPLETE";
+    document.querySelector("#win-details").textContent = `${stars} OF 3 STARS · ${moves} MOVES · LEVEL 2 STARTING`;
+    nextLevel.hidden = false;
+    window.clearTimeout(levelAdvanceTimeout);
+    levelAdvanceTimeout = window.setTimeout(advanceToLevelTwo, 2200);
+  } else {
+    document.querySelector("#win-title").textContent = "CAMPAIGN COMPLETE";
+    document.querySelector("#win-details").textContent = `${stars} OF 3 STARS · ${moves} MOVES`;
+    nextLevel.hidden = true;
+  }
+
+  updateLevelControls();
+}
+
+function advanceToLevelTwo() {
+  selectLevel("hard");
 }
 
 function undoLastMove() {

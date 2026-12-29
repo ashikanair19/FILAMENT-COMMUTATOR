@@ -27,9 +27,9 @@
             <p class="eyebrow">SIGNAL ROUTING / <span id="level-label">CIRCUIT 01</span></p>
             <h1 id="game-title">Reconnect the current.</h1>
             <p class="intro" id="level-description">Rotate the ceramic commutators. Carry the filament from source to receiver.</p>
-            <div class="difficulty-switch" role="group" aria-label="Difficulty level">
-              <button class="difficulty-option is-selected" type="button" data-level="easy" aria-pressed="true">EASY</button>
-              <button class="difficulty-option" type="button" data-level="hard" aria-pressed="false">HARD</button>
+            <div class="difficulty-switch" role="group" aria-label="Campaign level">
+              <button class="difficulty-option is-selected" type="button" data-level="easy" aria-pressed="true">LEVEL 1 · EASY</button>
+              <button class="difficulty-option" type="button" data-level="hard" aria-pressed="false" disabled>LEVEL 2 · HARD</button>
             </div>
           </div>
           <div class="live-status" aria-live="polite">
@@ -55,7 +55,8 @@
         </div>
         <div class="win-banner" id="win-banner" role="status" hidden>
           <span class="win-mark" aria-hidden="true">✓</span>
-          <span><strong>POWER RESTORED</strong><small id="win-details">Source and receiver are connected.</small></span>
+          <span><strong id="win-title">POWER RESTORED</strong><small id="win-details">Source and receiver are connected.</small></span>
+          <button class="next-level-button" id="advance-level" type="button" hidden>GO TO LEVEL 2</button>
         </div>
 
         <div class="instrument-row">
@@ -82,7 +83,7 @@
         <button class="dialog-close" id="help-close" type="button" aria-label="Close instructions">×</button>
       </div>
       <ol>
-        <li>Choose <strong>Easy</strong> for a short route or <strong>Hard</strong> for a longer circuit.</li>
+        <li>Complete <strong>Level 1 · Easy</strong>. <strong>Level 2 · Hard</strong> unlocks and starts automatically.</li>
         <li>Click a commutator to rotate clockwise, or Shift-click to rotate counter-clockwise, until the filament reaches the receiver.</li>
         <li>Use <strong>Undo</strong> to reverse a move, <strong>Hint</strong> to mark a tile, or <strong>Restart</strong> to reset.</li>
         <li>Arrow keys move between tiles; Enter or Space rotates the focused tile.</li>

@@ -16,16 +16,18 @@ directly, but the local server is recommended for consistent browser storage.
 
 ## Play and test
 
-- Choose **Easy** for a 9-tile route or **Hard** for a 15-tile route.
+- Start at **Level 1 · Easy** for a 9-tile route. Completing it unlocks and
+  automatically advances to **Level 2 · Hard**, a 15-tile route. Level 2 can
+  also be opened immediately from the completion banner.
 - Click a commutator to rotate clockwise; Shift-click rotates counter-clockwise.
 - Connect the source to the receiver. A powered line, completion rating, moves,
   and elapsed time are shown as you play.
 - Try **Undo**, **Hint**, **Pause**, and **Restart**. The arrow keys move between
   commutators; Enter or Space rotates the focused tile. H, P, and R are shortcuts
   for hint, pause, and restart.
-- Toggle sound, high contrast, and difficulty, then reload the page to verify
-  those preferences persist. Best time and move records are stored separately
-  for each difficulty in this browser's local storage.
+- Toggle sound and high contrast, then reload the page to verify those
+  preferences persist. The current level, Level 2 unlock, and best time/move
+  records are saved in this browser's local storage.
 - Check the layout at desktop width and at 320 px wide. Enable the operating
   system's reduced-motion preference and confirm the signal animation is
   minimized.
@@ -55,7 +57,7 @@ existing commit; do not create a replacement or duplicate commit.
 ## Development stages
 
 1. Built the playable commutator puzzle and signal path.
-2. Added Easy and Hard difficulty routes.
+2. Added Easy and Hard routes as the basis for the two-level campaign.
 3. Added circuit restart.
 4. Added completion feedback.
 5. Added a timer that starts on the first move and stops on completion.
@@ -79,3 +81,4 @@ existing commit; do not create a replacement or duplicate commit.
 23. Added a confirmed per-level record reset.
 24. Documented gameplay, testing, and the Git workflow.
 25. Added a browser-tab icon and completed release checks for both levels.
+26. Made Level 1 completion unlock and automatically advance to Level 2.
