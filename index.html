@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1118">
+    <title>Filament Commutator</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="masthead">
+        <a class="wordmark" href="./" aria-label="Filament Commutator home">
+          <span class="wordmark-mark" aria-hidden="true">FC</span>
+          <span>FILAMENT <b>COMMUTATOR</b></span>
+        </a>
+        <p class="edition">FIELD TEST <span>NO. 01</span></p>
+      </header>
+
+      <section class="game-panel" aria-labelledby="game-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">SIGNAL ROUTING / <span id="level-label">CIRCUIT 01</span></p>
+            <h1 id="game-title">Reconnect the current.</h1>
+            <p class="intro">Rotate the ceramic commutators. Carry the filament from source to receiver.</p>
+          </div>
+          <div class="live-status" aria-live="polite">
+            <span class="status-light" id="status-light"></span>
+            <span id="status-label">SIGNAL LOST</span>
+          </div>
+        </div>
+
+        <div class="board-frame">
+          <div class="terminal source" aria-hidden="true"><span>IN</span><i></i></div>
+          <div class="board" id="board" role="group" aria-label="Circuit puzzle"></div>
+          <div class="terminal receiver" aria-hidden="true"><i></i><span>OUT</span></div>
+        </div>
+
+        <div class="instrument-row">
+          <div class="instrument"><span>MOVES</span><strong id="moves">00</strong></div>
+          <div class="instrument"><span>ROUTE</span><strong id="route-count">00 / 00</strong></div>
+          <p class="hint">CLICK A COMMUTATOR TO ROTATE <span aria-hidden="true">↻</span></p>
+        </div>
+      </section>
+      <footer class="footer"><span>ONE CIRCUIT AT A TIME.</span><span>POWER THE WHOLE LINE.</span></footer>
+    </main>
+  </body>
+</html>
