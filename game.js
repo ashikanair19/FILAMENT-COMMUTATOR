@@ -20,6 +20,7 @@ let timerStartedAt = 0;
 let elapsedSeconds = 0;
 let timerRunning = false;
 let circuitComplete = false;
+let hintedCell = null;
 const bestTimes = {
   easy: Number(localStorage.getItem("filament.best.easy")) || 0,
   hard: Number(localStorage.getItem("filament.best.hard")) || 0
@@ -67,6 +68,7 @@ function renderBoard() {
   const board = document.querySelector("#board");
   board.replaceChildren();
   history = [];
+  clearHint();
   const route = levelRoute();
   resetTimer();
 
@@ -106,6 +108,7 @@ function renderBoard() {
 
 function rotate(cell) {
   if (circuitComplete) return;
+  clearHint();
   if (moves === 0) {
     timerStartedAt = Date.now();
     timerRunning = true;
@@ -161,11 +164,15 @@ function updateSignal() {
   if (complete && !circuitComplete) recordBestTime();
   circuitComplete = complete;
   for (const button of document.querySelectorAll(".tile")) button.disabled = complete;
+  document.querySelector("#hint").disabled = complete;
   document.querySelector("#undo").disabled = history.length === 0 || complete;
   document.querySelector("#route-count").textContent = `${String(powered.size).padStart(2, "0")} / ${String(route.length).padStart(2, "0")}`;
   document.querySelector("#status-label").textContent = complete ? "CIRCUIT CLOSED" : "SIGNAL LOST";
   document.querySelector("#status-light").classList.toggle("is-powered", complete);
   document.querySelector("#win-banner").hidden = !complete;
+  for (const [cellKey] of routeCells) {
+    document.querySelector(`[data-cell="${cellKey}"]`)?.classList.toggle("hinted", cellKey === hintedCell);
+  }
 }
 
 function selectLevel(level) {
@@ -193,6 +200,7 @@ function restartCircuit() {
 
 function undoLastMove() {
   if (history.length === 0 || circuitComplete) return;
+  clearHint();
   const previous = history.pop();
   const cell = routeCells.get(previous.cellKey);
   cell.rotation = previous.rotation;
@@ -200,6 +208,22 @@ function undoLastMove() {
   document.querySelector(`[data-cell="${previous.cellKey}"] .rotor`).style.transform = `rotate(${cell.rotation * 90}deg)`;
   document.querySelector("#moves").textContent = String(moves).padStart(2, "0");
   updateSignal();
+}
+
+function showHint() {
+  const next = levelRoute().find(([row, column]) => routeCells.get(key(row, column)).rotation !== 0);
+  if (!next) {
+    document.querySelector("#hint-message").textContent = "Every commutator is aligned.";
+    return;
+  }
+  hintedCell = key(next[0], next[1]);
+  document.querySelector("#hint-message").textContent = `Try the commutator in row ${next[0] + 1}, column ${next[1] + 1}.`;
+  updateSignal();
+}
+
+function clearHint() {
+  hintedCell = null;
+  document.querySelector("#hint-message").textContent = "Need a nudge? A hint highlights one commutator to align.";
 }
 
 function resetTimer() {
@@ -237,6 +261,7 @@ document.querySelectorAll(".difficulty-option").forEach((button) => {
 });
 document.querySelector("#restart").addEventListener("click", restartCircuit);
 document.querySelector("#undo").addEventListener("click", undoLastMove);
+document.querySelector("#hint").addEventListener("click", showHint);
 window.setInterval(updateTimer, 1000);
 
 createRouteCells();
