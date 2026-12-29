@@ -122,6 +122,9 @@ h1 { margin: 0; font-size: clamp(23px, 4vw, 32px); font-weight: 500; letter-spac
 .instrument strong { color: #dce8e5; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .hint { margin: 0; font-size: 9px; }
 .hint span { color: var(--teal); font-size: 14px; vertical-align: -1px; }
+.action-button { padding: 9px 12px; border: 1px solid #3a5158; border-radius: 4px; background: #15252c; color: #bdcfcb; cursor: pointer; font-size: 9px; letter-spacing: .11em; }
+.action-button:hover { border-color: var(--teal); color: var(--teal); }
+.action-button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .footer { padding-top: 18px; font-size: 9px; }
 
 @media (max-width: 600px) {

@@ -155,9 +155,16 @@ function selectLevel(level) {
   renderBoard();
 }
 
+function restartCircuit() {
+  moves = 0;
+  createRouteCells();
+  renderBoard();
+}
+
 document.querySelectorAll(".difficulty-option").forEach((button) => {
   button.addEventListener("click", () => selectLevel(button.dataset.level));
 });
+document.querySelector("#restart").addEventListener("click", restartCircuit);
 
 createRouteCells();
 renderBoard();
