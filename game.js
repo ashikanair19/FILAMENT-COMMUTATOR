@@ -326,6 +326,12 @@ document.querySelectorAll(".difficulty-option").forEach((button) => {
 document.querySelector("#restart").addEventListener("click", restartCircuit);
 document.querySelector("#undo").addEventListener("click", undoLastMove);
 document.querySelector("#hint").addEventListener("click", showHint);
+const helpDialog = document.querySelector("#help-dialog");
+document.querySelector("#help-button").addEventListener("click", () => helpDialog.showModal());
+document.querySelector("#help-close").addEventListener("click", () => helpDialog.close());
+helpDialog.addEventListener("click", (event) => {
+  if (event.target === helpDialog) helpDialog.close();
+});
 const soundToggle = document.querySelector("#sound-toggle");
 soundToggle.disabled = !window.AudioContext;
 soundToggle.setAttribute("aria-pressed", String(soundEnabled));

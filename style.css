@@ -44,6 +44,9 @@ button { font: inherit; }
 .wordmark-mark { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #42646b; border-radius: 50%; color: var(--teal); font-size: 10px; letter-spacing: 0; }
 .edition, .eyebrow, .instrument span, .hint, .footer { color: var(--muted); font-size: 10px; letter-spacing: .16em; }
 .edition span { color: var(--amber); margin-left: 7px; }
+.help-button { padding: 8px 10px; border: 1px solid #30434c; border-radius: 4px; background: transparent; color: #aab9b9; cursor: pointer; font-size: 9px; letter-spacing: .1em; }
+.help-button:hover { border-color: var(--teal); color: var(--teal); }
+.help-button:focus-visible, .dialog-close:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 
 .game-panel {
   overflow: hidden;
@@ -137,6 +140,14 @@ h1 { margin: 0; font-size: clamp(23px, 4vw, 32px); font-weight: 500; letter-spac
 .action-button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .hint-message { min-height: 34px; margin: 0; padding: 0 34px 14px; color: #899a9e; font-size: 11px; }
 .footer { padding-top: 18px; font-size: 9px; }
+.help-dialog { width: min(480px, calc(100% - 28px)); padding: 25px; border: 1px solid #38515a; border-radius: 9px; background: #111b23; color: #e4e9e8; box-shadow: 0 20px 80px rgb(0 0 0 / 45%); }
+.help-dialog::backdrop { background: rgb(3 8 12 / 76%); backdrop-filter: blur(3px); }
+.dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; }
+.dialog-heading h2 { margin: 0; font-size: 25px; font-weight: 500; }
+.dialog-close { width: 32px; height: 32px; border: 1px solid #38515a; border-radius: 50%; background: transparent; color: #b6c5c4; cursor: pointer; font-size: 20px; }
+.help-dialog ol { margin: 21px 0 0; padding-left: 20px; color: #a9b7b7; font-size: 13px; line-height: 1.7; }
+.help-dialog li + li { margin-top: 9px; }
+.help-dialog strong { color: var(--teal); font-weight: 600; }
 
 @media (max-width: 600px) {
   :root { --tile-size: clamp(43px, calc((100vw - 112px) / 5), 66px); }
@@ -144,6 +155,7 @@ h1 { margin: 0; font-size: clamp(23px, 4vw, 32px); font-weight: 500; letter-spac
   .masthead { margin-bottom: 16px; }
   .wordmark { font-size: 9px; letter-spacing: .11em; }
   .edition { font-size: 8px; }
+  .help-button { padding: 7px 8px; font-size: 8px; }
   .panel-heading { display: block; padding: 21px 18px 16px; }
   .live-status { margin-top: 14px; }
   .board-frame { min-height: 0; padding: 24px 30px; }
