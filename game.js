@@ -396,6 +396,16 @@ function renderBestMoves() {
   document.querySelector("#best-moves").textContent = best ? String(best).padStart(2, "0") : "--";
 }
 
+function clearCurrentRecords() {
+  if (!window.confirm(`Clear saved records for ${LEVELS[currentLevel].name}?`)) return;
+  bestTimes[currentLevel] = 0;
+  bestMoves[currentLevel] = 0;
+  localStorage.removeItem(`filament.best.${currentLevel}`);
+  localStorage.removeItem(`filament.moves.${currentLevel}`);
+  renderBestTime();
+  renderBestMoves();
+}
+
 function handleGameShortcut(event) {
   if (event.altKey || event.ctrlKey || event.metaKey || helpDialog.open) return;
   const actions = { h: showHint, p: togglePause, r: restartCircuit };
@@ -416,6 +426,7 @@ document.addEventListener("keydown", handleGameShortcut);
 const helpDialog = document.querySelector("#help-dialog");
 document.querySelector("#help-button").addEventListener("click", () => helpDialog.showModal());
 document.querySelector("#help-close").addEventListener("click", () => helpDialog.close());
+document.querySelector("#clear-records").addEventListener("click", clearCurrentRecords);
 helpDialog.addEventListener("click", (event) => {
   if (event.target === helpDialog) helpDialog.close();
 });

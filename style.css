@@ -158,6 +158,8 @@ h1 { margin: 0; font-size: clamp(23px, 4vw, 32px); font-weight: 500; letter-spac
 .help-dialog ol { margin: 21px 0 0; padding-left: 20px; color: #a9b7b7; font-size: 13px; line-height: 1.7; }
 .help-dialog li + li { margin-top: 9px; }
 .help-dialog strong { color: var(--teal); font-weight: 600; }
+.clear-records { margin-top: 22px; padding: 8px 10px; border: 1px solid #70534b; border-radius: 4px; background: transparent; color: #e5a390; cursor: pointer; font-size: 9px; letter-spacing: .08em; }
+.clear-records:hover { border-color: #e5a390; }
 
 @keyframes filament-pulse {
   from { opacity: .68; }
