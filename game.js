@@ -122,10 +122,10 @@ function renderBoard() {
         button.className = `tile${isStart ? " start" : ""}${isFinish ? " finish" : ""}`;
         button.type = "button";
         button.dataset.cell = key(row, column);
-        button.setAttribute("aria-label", `Commutator, row ${row + 1}, column ${column + 1}. Rotate clockwise.`);
+        button.setAttribute("aria-label", `Commutator, row ${row + 1}, column ${column + 1}. Click to rotate clockwise or Shift-click to rotate counter-clockwise.`);
         button.innerHTML = '<span class="rotor"><i class="arm"></i><i class="core"></i></span>';
         button.querySelector(".rotor").style.transform = `rotate(${cell.rotation * 90}deg)`;
-        button.addEventListener("click", () => rotate(cell));
+        button.addEventListener("click", (event) => rotate(cell, event.shiftKey ? -1 : 1));
         button.addEventListener("keydown", (event) => moveTileFocus(event, cell));
         wrapper.append(button);
       }
@@ -139,7 +139,7 @@ function renderBoard() {
   updateSignal();
 }
 
-function rotate(cell) {
+function rotate(cell, direction = 1) {
   if (circuitComplete) return;
   if (soundEnabled && !audioContext) audioContext = new AudioContext();
   clearHint();
@@ -148,7 +148,7 @@ function rotate(cell) {
     timerRunning = true;
   }
   history.push({ cellKey: key(cell.row, cell.column), rotation: cell.rotation });
-  cell.rotation = (cell.rotation + 1) % 4;
+  cell.rotation = (cell.rotation + direction + 4) % 4;
   moves += 1;
   const button = document.querySelector(`[data-cell="${key(cell.row, cell.column)}"]`);
   button.querySelector(".rotor").style.transform = `rotate(${cell.rotation * 90}deg)`;
@@ -188,7 +188,7 @@ function updateSignal() {
     const cell = routeCells.get(cellKey);
     const isPowered = powered.has(cellKey);
     button?.classList.toggle("powered", isPowered);
-    button?.setAttribute("aria-label", `Commutator, row ${cell.row + 1}, column ${cell.column + 1}. ${isPowered ? "Signal connected" : "Signal disconnected"}. Rotate clockwise.`);
+    button?.setAttribute("aria-label", `Commutator, row ${cell.row + 1}, column ${cell.column + 1}. ${isPowered ? "Signal connected" : "Signal disconnected"}. Click to rotate clockwise or Shift-click to rotate counter-clockwise.`);
   }
 
   const finishPoint = route[route.length - 1];
