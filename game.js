@@ -13,6 +13,7 @@ const LEVELS = {
 };
 const DIRECTIONS = [[-1, 0], [0, 1], [1, 0], [0, -1]];
 const routeCells = new Map();
+let history = [];
 let moves = 0;
 let currentLevel = "easy";
 let timerStartedAt = 0;
@@ -65,6 +66,7 @@ function currentPorts(cell) {
 function renderBoard() {
   const board = document.querySelector("#board");
   board.replaceChildren();
+  history = [];
   const route = levelRoute();
   resetTimer();
 
@@ -108,6 +110,7 @@ function rotate(cell) {
     timerStartedAt = Date.now();
     timerRunning = true;
   }
+  history.push({ cellKey: key(cell.row, cell.column), rotation: cell.rotation });
   cell.rotation = (cell.rotation + 1) % 4;
   moves += 1;
   const button = document.querySelector(`[data-cell="${key(cell.row, cell.column)}"]`);
@@ -158,6 +161,7 @@ function updateSignal() {
   if (complete && !circuitComplete) recordBestTime();
   circuitComplete = complete;
   for (const button of document.querySelectorAll(".tile")) button.disabled = complete;
+  document.querySelector("#undo").disabled = history.length === 0 || complete;
   document.querySelector("#route-count").textContent = `${String(powered.size).padStart(2, "0")} / ${String(route.length).padStart(2, "0")}`;
   document.querySelector("#status-label").textContent = complete ? "CIRCUIT CLOSED" : "SIGNAL LOST";
   document.querySelector("#status-light").classList.toggle("is-powered", complete);
@@ -185,6 +189,17 @@ function restartCircuit() {
   circuitComplete = false;
   createRouteCells();
   renderBoard();
+}
+
+function undoLastMove() {
+  if (history.length === 0 || circuitComplete) return;
+  const previous = history.pop();
+  const cell = routeCells.get(previous.cellKey);
+  cell.rotation = previous.rotation;
+  moves -= 1;
+  document.querySelector(`[data-cell="${previous.cellKey}"] .rotor`).style.transform = `rotate(${cell.rotation * 90}deg)`;
+  document.querySelector("#moves").textContent = String(moves).padStart(2, "0");
+  updateSignal();
 }
 
 function resetTimer() {
@@ -221,6 +236,7 @@ document.querySelectorAll(".difficulty-option").forEach((button) => {
   button.addEventListener("click", () => selectLevel(button.dataset.level));
 });
 document.querySelector("#restart").addEventListener("click", restartCircuit);
+document.querySelector("#undo").addEventListener("click", undoLastMove);
 window.setInterval(updateTimer, 1000);
 
 createRouteCells();
