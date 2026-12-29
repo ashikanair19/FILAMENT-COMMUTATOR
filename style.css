@@ -24,6 +24,12 @@ body {
     linear-gradient(145deg, #0b1118, #0d151c 65%, #101922);
 }
 
+body.high-contrast { --muted: #d3e0e3; --teal: #86ffe5; --amber: #ffd48d; }
+body.high-contrast .game-panel { border-color: #a6c1c8; }
+body.high-contrast .tile { border-color: #81979d; }
+body.high-contrast .tile.powered { border-color: #9affec; box-shadow: inset 0 0 0 1px #9affec; }
+body.high-contrast .empty-cell { border-color: #64767c; }
+
 button { font: inherit; }
 
 .game-shell {

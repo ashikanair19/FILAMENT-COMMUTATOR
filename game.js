@@ -25,6 +25,7 @@ let isPaused = false;
 let circuitComplete = false;
 let hintedCell = null;
 let soundEnabled = localStorage.getItem("filament.sound") === "true";
+let highContrast = localStorage.getItem("filament.contrast") === "true";
 let audioContext = null;
 const bestTimes = {
   easy: Number(localStorage.getItem("filament.best.easy")) || 0,
@@ -293,6 +294,13 @@ function toggleSound() {
   localStorage.setItem("filament.sound", String(soundEnabled));
 }
 
+function toggleContrast() {
+  highContrast = !highContrast;
+  document.body.classList.toggle("high-contrast", highContrast);
+  document.querySelector("#contrast-toggle").setAttribute("aria-pressed", String(highContrast));
+  localStorage.setItem("filament.contrast", String(highContrast));
+}
+
 function playTone(frequency, duration) {
   if (!soundEnabled || !audioContext) return;
   const oscillator = audioContext.createOscillator();
@@ -416,6 +424,10 @@ soundToggle.disabled = !window.AudioContext;
 soundToggle.setAttribute("aria-pressed", String(soundEnabled));
 soundToggle.textContent = soundEnabled ? "SOUND ON" : "SOUND OFF";
 soundToggle.addEventListener("click", toggleSound);
+const contrastToggle = document.querySelector("#contrast-toggle");
+document.body.classList.toggle("high-contrast", highContrast);
+contrastToggle.setAttribute("aria-pressed", String(highContrast));
+contrastToggle.addEventListener("click", toggleContrast);
 window.setInterval(updateTimer, 1000);
 
 createRouteCells();
